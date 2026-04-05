@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HighlightFlow AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <nav class="topbar">
+          <div>
+            <p class="eyebrow">AI Sports Video MVP</p>
+            <h1>HighlightFlow AI</h1>
+          </div>
+          <button id="loadSampleBtn" class="secondary-button">Load Sample Project</button>
+        </nav>
+        <div class="hero-grid">
+          <section class="hero-copy">
+            <p class="hero-lead">
+              Upload game footage, detect key moments, score clips by excitement, and build a
+              highlight reel in one review workspace.
+            </p>
+            <div class="hero-metrics">
+              <article>
+                <strong id="metricMoments">0</strong>
+                <span>Detected moments</span>
+              </article>
+              <article>
+                <strong id="metricSelected">0</strong>
+                <span>Reel clips</span>
+              </article>
+              <article>
+                <strong id="metricDuration">0s</strong>
+                <span>Reel length</span>
+              </article>
+            </div>
+          </section>
+          <section class="hero-card">
+            <h2>MVP Features</h2>
+            <ul class="feature-list">
+              <li>Local video upload and playback review</li>
+              <li>Transcript or event log based AI moment scoring</li>
+              <li>Clip window tuning with pre/post-roll controls</li>
+              <li>Highlight queue with instant reel preview</li>
+              <li>Project save, reload, and export as JSON brief</li>
+            </ul>
+          </section>
+        </div>
+      </header>
+
+      <main class="workspace-grid">
+        <section class="panel panel-upload">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">1. Source Footage</p>
+              <h2>Upload Match Video</h2>
+            </div>
+            <span id="saveStatus" class="status-pill">Autosave idle</span>
+          </div>
+
+          <form id="projectForm" class="project-form">
+            <label>
+              Project name
+              <input id="projectName" name="projectName" type="text" placeholder="Friday Night Lights" />
+            </label>
+            <label>
+              Sport
+              <select id="sportType" name="sportType">
+                <option value="Basketball">Basketball</option>
+                <option value="Soccer">Soccer</option>
+                <option value="Football">Football</option>
+                <option value="Volleyball">Volleyball</option>
+                <option value="Hockey">Hockey</option>
+                <option value="Baseball">Baseball</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+            <label>
+              Team names
+              <input id="teamNames" name="teamNames" type="text" placeholder="Falcons vs Tigers" />
+            </label>
+            <label>
+              Video file
+              <input id="videoUpload" name="videoUpload" type="file" accept="video/*" />
+            </label>
+          </form>
+
+          <div class="video-stage">
+            <video id="sourceVideo" controls preload="metadata"></video>
+            <div id="videoPlaceholder" class="video-placeholder">
+              <p>Upload a game video to unlock moment review and reel preview.</p>
+            </div>
+          </div>
+
+          <div class="scrubber-tools">
+            <button id="jumpBackBtn" class="secondary-button">-5s</button>
+            <button id="markMomentBtn" class="primary-button">Mark Current Moment</button>
+            <button id="jumpForwardBtn" class="secondary-button">+5s</button>
+            <div class="time-readout">
+              <span>Playhead</span>
+              <strong id="playheadLabel">00:00</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-ai">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">2. AI Detection</p>
+              <h2>Event Input and Scoring</h2>
+            </div>
+          </div>
+
+          <label class="full-width">
+            Transcript or event log
+            <textarea
+              id="eventLog"
+              rows="10"
+              placeholder="00:14 Crowd erupts after a deep three from #12&#10;01:20 Fast break dunk and bench reaction&#10;03:02 Huge save at the near post"
+            ></textarea>
+          </label>
+
+          <div class="control-grid">
+            <label>
+              AI style
+              <select id="analysisProfile">
+                <option value="balanced">Balanced</option>
+                <option value="flashy">Flashy plays</option>
+                <option value="story">Storytelling</option>
+                <option value="defense">Defense-first</option>
+              </select>
+            </label>
+            <label>
+              Minimum score
+              <input id="minimumScore" type="range" min="20" max="95" step="5" value="55" />
+              <span id="minimumScoreLabel">55</span>
+            </label>
+            <label>
+              Pre-roll seconds
+              <input id="preRoll" type="number" min="0" max="20" value="4" />
+            </label>
+            <label>
+              Post-roll seconds
+              <input id="postRoll" type="number" min="1" max="30" value="6" />
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button id="analyzeBtn" class="primary-button">Run AI Detection</button>
+            <button id="clearMomentsBtn" class="ghost-button">Clear Moments</button>
+          </div>
+
+          <div class="insight-strip">
+            <article>
+              <span>Top trigger</span>
+              <strong id="topTrigger">None yet</strong>
+            </article>
+            <article>
+              <span>Avg. confidence</span>
+              <strong id="avgConfidence">0%</strong>
+            </article>
+            <article>
+              <span>Recommended reel</span>
+              <strong id="recommendedReel">0 clips</strong>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel panel-moments">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">3. Moment Library</p>
+              <h2>Detected Highlights</h2>
+            </div>
+            <input id="momentSearch" type="search" placeholder="Search moments or tags" />
+          </div>
+          <div id="momentsList" class="moment-list"></div>
+        </section>
+
+        <section class="panel panel-reel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">4. Reel Builder</p>
+              <h2>Selected Highlights</h2>
+            </div>
+          </div>
+
+          <div class="reel-summary">
+            <article>
+              <span>Clips selected</span>
+              <strong id="selectedCount">0</strong>
+            </article>
+            <article>
+              <span>Total runtime</span>
+              <strong id="totalRuntime">00:00</strong>
+            </article>
+            <article>
+              <span>Best score</span>
+              <strong id="bestScore">0</strong>
+            </article>
+          </div>
+
+          <div class="action-row">
+            <button id="previewReelBtn" class="primary-button">Preview Reel</button>
+            <button id="exportProjectBtn" class="secondary-button">Export Project JSON</button>
+          </div>
+
+          <div class="reel-player">
+            <video id="reelVideo" controls muted></video>
+            <div id="reelPlaceholder" class="video-placeholder">
+              <p>Select a few clips and preview them as a stitched reel playlist.</p>
+            </div>
+          </div>
+
+          <div id="selectedList" class="selected-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <template id="momentCardTemplate">
+      <article class="moment-card">
+        <div class="moment-header">
+          <div>
+            <p class="moment-time"></p>
+            <h3 class="moment-title"></h3>
+          </div>
+          <div class="moment-score-group">
+            <span class="moment-score"></span>
+            <span class="moment-confidence"></span>
+          </div>
+        </div>
+        <p class="moment-description"></p>
+        <div class="tag-row"></div>
+        <div class="clip-meta"></div>
+        <div class="action-row">
+          <button class="secondary-button preview-moment">Jump to Clip</button>
+          <button class="primary-button add-moment">Add to Reel</button>
+        </div>
+      </article>
+    </template>
+
+    <template id="selectedCardTemplate">
+      <article class="selected-card">
+        <div>
+          <p class="selected-time"></p>
+          <h3 class="selected-title"></h3>
+        </div>
+        <div class="selected-meta"></div>
+        <div class="action-row">
+          <button class="ghost-button play-selected">Play</button>
+          <button class="ghost-button remove-selected">Remove</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
